@@ -8,6 +8,7 @@ Duck_Code Academy is a database-backed public website and administrator dashboar
 
 - Public home and published-course pages, plus a request-based registration form
 - Two independent administrator accounts created through a secure first-run CLI prompt
+- Argon2id password hashing, account lockout after repeated failures, and 30-minute idle session expiry
 - Course drafts and explicit publish/unpublish controls
 - Teacher profiles and private image uploads
 - Registration review with manual contact tracking
@@ -75,6 +76,8 @@ Run the automated service and security tests with:
 ```powershell
 pytest
 ```
+
+The GitHub Actions workflow also runs the migrations and a registration/billing integration test against PostgreSQL 16.
 
 ## Brand concepts
 

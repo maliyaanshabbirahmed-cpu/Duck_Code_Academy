@@ -1,9 +1,10 @@
 from datetime import date
 from decimal import Decimal
+from time import time
 
 import streamlit as st
 from sqlalchemy import func, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from duck_code_academy.models import (
     AdminUser,
@@ -16,7 +17,7 @@ from duck_code_academy.models import (
     Teacher,
 )
 from duck_code_academy.services.audit import record_action
-from duck_code_academy.services.auth import authenticate, get_active_admin
+from duck_code_academy.services.auth import authenticate, get_active_admin, session_has_expired
 from duck_code_academy.services.billing import (
     PAYMENT_METHODS,
     billing_balance,
@@ -38,18 +39,23 @@ def render() -> None:
     if "admin_id" not in st.session_state:
         _login()
         return
+    if session_has_expired(st.session_state.get("admin_last_activity")):
+        _clear_login_state()
+        st.warning("Your administrator session expired. Sign in again to continue.")
+        _login()
+        return
+    st.session_state.admin_last_activity = time()
     try:
         with db_session() as session:
             admin = get_active_admin(session, st.session_state.admin_id)
             if admin is None:
-                st.session_state.pop("admin_id", None)
-                st.session_state.pop("admin_name", None)
+                _clear_login_state()
                 st.warning("Your administrator account is inactive. Sign in again or contact the system owner.")
                 return
             st.caption(f"Signed in as {admin.full_name}")
             if st.button("Sign out", key="admin-sign-out"):
-                st.session_state.pop("admin_id", None)
-                st.session_state.pop("admin_name", None)
+                record_action(session, admin.id, "admin.signed_out", f"admin:{admin.id}")
+                _clear_login_state()
                 st.rerun()
             _dashboard(session, admin)
     except SQLAlchemyError as error:
@@ -59,22 +65,30 @@ def render() -> None:
 def _login() -> None:
     st.subheader("Administrator sign in")
     with st.form("admin-login"):
-        username = st.text_input("Username", autocomplete="username")
-        password = st.text_input("Password", type="password", autocomplete="current-password")
+        username = st.text_input("Username", autocomplete="username", max_chars=80)
+        password = st.text_input(
+            "Password", type="password", autocomplete="current-password", max_chars=1024
+        )
         submitted = st.form_submit_button("Sign in", type="primary")
     if submitted:
         try:
             with db_session() as session:
                 admin = authenticate(session, username, password)
                 if admin is None:
-                    st.error("Sign in failed. Check the username and password.")
+                    st.error("Sign in failed. Check the credentials or wait before retrying.")
                 else:
                     record_action(session, admin.id, "admin.signed_in", f"admin:{admin.id}")
                     st.session_state.admin_id = admin.id
                     st.session_state.admin_name = admin.full_name
+                    st.session_state.admin_last_activity = time()
                     st.rerun()
         except SQLAlchemyError as error:
             show_database_error(error)
+
+
+def _clear_login_state() -> None:
+    for key in ("admin_id", "admin_name", "admin_last_activity"):
+        st.session_state.pop(key, None)
 
 
 def _dashboard(session, admin: AdminUser) -> None:
@@ -272,9 +286,22 @@ def _billing(session, admin: AdminUser) -> None:
             notes = st.text_input("Notes")
             create = st.form_submit_button("Create bill")
         if create:
-            create_billing_record(session, admin.id, registration.id, month, Decimal(str(amount_due)), due_date, notes)
-            st.success("Monthly billing record created.")
-            st.rerun()
+            try:
+                create_billing_record(
+                    session,
+                    admin.id,
+                    registration.id,
+                    month,
+                    Decimal(str(amount_due)),
+                    due_date,
+                    notes,
+                )
+            except IntegrityError:
+                session.rollback()
+                st.error("A monthly bill already exists for this student and month.")
+            else:
+                st.success("Monthly billing record created.")
+                st.rerun()
     rows = billing_rows(session)
     with right:
         st.markdown("#### Record a payment")

@@ -21,6 +21,13 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password_hash: str, password: str) -> bool:
+    if (
+        not isinstance(password_hash, str)
+        or not isinstance(password, str)
+        or len(password) > 1024
+        or len(password_hash) > 512
+    ):
+        return False
     try:
         return _hasher.verify(password_hash, password)
     except (VerifyMismatchError, VerificationError, InvalidHashError):
