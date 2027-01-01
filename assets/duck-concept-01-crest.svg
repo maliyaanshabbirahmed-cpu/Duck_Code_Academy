@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title desc">
+  <title id="title">Golden Duck crest concept</title>
+  <desc id="desc">A warm gold duck silhouette inside a thin circular crest on a charcoal background.</desc>
+  <rect width="320" height="320" rx="36" fill="#0b0b0c"/>
+  <circle cx="160" cy="160" r="126" fill="none" stroke="#d8ad53" stroke-width="3"/>
+  <path d="M76 204c16-35 52-54 93-50 12-1 20-9 21-22 1-13 9-22 20-22 10 0 17 7 18 17l2 15 31 11-29 13c-1 37-27 63-69 68-38 5-70-6-87-30z" fill="#d8ad53"/>
+  <path d="M114 202c18-16 43-22 68-14-8 19-27 31-52 32" fill="#b8872e"/>
+  <circle cx="205" cy="125" r="4" fill="#0b0b0c"/>
+  <path d="M95 245h130" stroke="#d8ad53" stroke-width="3" stroke-linecap="round"/>
+</svg>

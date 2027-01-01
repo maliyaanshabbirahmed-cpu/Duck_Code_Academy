@@ -89,4 +89,3 @@ The owner still needs to choose one of the three drafts in [`docs/brand-concepts
 - A registration form submission is only a request. Admission and payment decisions require administrator action.
 
 See [`docs/deployment.md`](docs/deployment.md) for deployment guidance and [`docs/product-requirements.md`](docs/product-requirements.md) for the source product requirements.
-

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title desc">
+  <title id="title">Golden Duck seal concept</title>
+  <desc id="desc">A gold duck and book symbol inside a square academic seal.</desc>
+  <rect width="320" height="320" rx="36" fill="#0b0b0c"/>
+  <rect x="40" y="40" width="240" height="240" rx="24" fill="none" stroke="#d8ad53" stroke-width="4"/>
+  <path d="M84 184c10-23 34-38 62-38 12 0 24 3 33 9 3-10 11-17 22-17 10 0 17 7 18 17l1 11 21 9-20 9c-3 24-23 39-53 39-38 0-69-9-84-25z" fill="#d8ad53"/>
+  <path d="M108 205c20-7 39-7 58 0v23c-20-8-39-8-58 0z" fill="none" stroke="#e8d3a2" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M166 205c14-7 29-7 44 0v23c-15-8-30-8-44 0" fill="none" stroke="#e8d3a2" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="207" cy="151" r="3.5" fill="#0b0b0c"/>
+  <path d="M115 100h90" stroke="#55421e" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title desc">
+  <title id="title">Golden Duck monogram concept</title>
+  <desc id="desc">A compact geometric duck mark with an open, modern silhouette.</desc>
+  <rect width="320" height="320" rx="36" fill="#0b0b0c"/>
+  <path d="M83 202c0-34 29-60 68-60h34c0-19 12-34 29-34 15 0 25 11 27 26l3 16 30 12-30 12c-2 33-29 56-70 56h-34c-35 0-57-10-57-28z" fill="none" stroke="#e2bd69" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M114 199c20-17 44-20 66-12-8 16-24 25-44 26" fill="#d8ad53"/>
+  <circle cx="215" cy="123" r="5" fill="#e2bd69"/>
+  <path d="M89 253h138" stroke="#55421e" stroke-width="5" stroke-linecap="round"/>
+</svg>
