@@ -13,7 +13,9 @@ from duck_code_academy.services.audit import record_action
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_DURATION = timedelta(minutes=15)
 SESSION_IDLE_TIMEOUT_SECONDS = 30 * 60
-_DUMMY_HASH = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2).hash(secrets.token_urlsafe(32))
+_DUMMY_HASH = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2).hash(
+    secrets.token_urlsafe(32)
+)
 
 
 def authenticate(session: Session, username: str, password: str) -> AdminUser | None:

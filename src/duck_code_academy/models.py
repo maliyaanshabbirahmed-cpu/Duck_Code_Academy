@@ -116,7 +116,9 @@ class BillingRecord(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    registration_id: Mapped[int] = mapped_column(ForeignKey("registrations.id", ondelete="RESTRICT"))
+    registration_id: Mapped[int] = mapped_column(
+        ForeignKey("registrations.id", ondelete="RESTRICT")
+    )
     billing_month: Mapped[date] = mapped_column(Date)
     amount_due: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
@@ -139,7 +141,9 @@ class Payment(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    billing_record_id: Mapped[int] = mapped_column(ForeignKey("billing_records.id", ondelete="RESTRICT"))
+    billing_record_id: Mapped[int] = mapped_column(
+        ForeignKey("billing_records.id", ondelete="RESTRICT")
+    )
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     method: Mapped[str] = mapped_column(String(24))
     status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)

@@ -6,7 +6,9 @@ from duck_code_academy.models import AdminUser
 from duck_code_academy.security import verify_password
 
 
-def test_admin_initialization_creates_two_distinct_accounts_atomically(session, monkeypatch, capsys):
+def test_admin_initialization_creates_two_distinct_accounts_atomically(
+    session, monkeypatch, capsys
+):
     factory = sessionmaker(bind=session.get_bind(), expire_on_commit=False)
     monkeypatch.setattr(cli, "make_session_factory", lambda: factory)
     answers = iter(
@@ -27,6 +29,8 @@ def test_admin_initialization_creates_two_distinct_accounts_atomically(session, 
     assert verify_password(users[0].password_hash, "Primary-test-password-081!")
     assert verify_password(users[1].password_hash, "Hassan-test-password-073!")
 
-    monkeypatch.setattr(cli.getpass, "getpass", lambda _prompt: (_ for _ in ()).throw(AssertionError()))
+    monkeypatch.setattr(
+        cli.getpass, "getpass", lambda _prompt: (_ for _ in ()).throw(AssertionError())
+    )
     cli.initialize_admins()
     assert "already initialized" in capsys.readouterr().out

@@ -19,7 +19,9 @@ def upgrade() -> None:
         "admin_users",
         sa.Column("failed_login_attempts", sa.Integer(), nullable=False, server_default="0"),
     )
-    op.add_column("admin_users", sa.Column("locked_until", sa.DateTime(timezone=True), nullable=True))
+    op.add_column(
+        "admin_users", sa.Column("locked_until", sa.DateTime(timezone=True), nullable=True)
+    )
     op.create_check_constraint(
         "ck_admin_failed_login_nonnegative", "admin_users", "failed_login_attempts >= 0"
     )

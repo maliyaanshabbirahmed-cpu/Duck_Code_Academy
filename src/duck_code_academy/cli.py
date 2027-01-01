@@ -61,7 +61,9 @@ def initialize_admins() -> None:
     with factory.begin() as session:
         session.add_all(
             AdminUser(username=username, full_name=full_name, password_hash=password_hash)
-            for (username, full_name), password_hash in zip(ADMIN_IDENTITIES, password_hashes, strict=True)
+            for (username, full_name), password_hash in zip(
+                ADMIN_IDENTITIES, password_hashes, strict=True
+            )
         )
     del passwords, password_hashes, first, second
     print("Initialized both independent administrator accounts.")

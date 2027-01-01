@@ -43,5 +43,7 @@ jobs:
         run: pytest -q
       - name: Check code style
         run: ruff check app.py src tests alembic
+      - name: Check formatting
+        run: ruff format --check app.py src tests alembic
       - name: Compile Python sources
         run: python -m compileall -q app.py src tests alembic

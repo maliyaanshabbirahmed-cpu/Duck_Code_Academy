@@ -1,4 +1,3 @@
-
 import streamlit as st
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -34,9 +33,13 @@ def home() -> None:
                 )
             )
             st.markdown(f"**Location:** {PUBLIC_LOCATION}")
-            st.info("Classes are held in person. Confirmed students receive any additional location details privately.")
+            st.info(
+                "Classes are held in person. Confirmed students receive any additional location details privately."
+            )
             teachers = list(
-                session.scalars(select(Teacher).where(Teacher.is_active.is_(True)).order_by(Teacher.name))
+                session.scalars(
+                    select(Teacher).where(Teacher.is_active.is_(True)).order_by(Teacher.name)
+                )
             )
             if teachers:
                 st.markdown("### Meet the instructors")
@@ -63,7 +66,9 @@ def courses() -> None:
                 for teacher in session.scalars(select(Teacher).where(Teacher.is_active.is_(True)))
             }
             if not items:
-                st.info("Course details will be available here soon. You can still contact the academy about upcoming classes.")
+                st.info(
+                    "Course details will be available here soon. You can still contact the academy about upcoming classes."
+                )
                 return
             for course in items:
                 with st.container(border=True):
@@ -89,7 +94,9 @@ def courses() -> None:
 
 def request_admission() -> None:
     st.title("Request course information")
-    st.write("Send a request and an administrator will review it and contact you. Submission is not an admission or payment confirmation.")
+    st.write(
+        "Send a request and an administrator will review it and contact you. Submission is not an admission or payment confirmation."
+    )
     try:
         with db_session() as session:
             options = public_courses(session)
@@ -102,7 +109,9 @@ def request_admission() -> None:
                 email = st.text_input("Email", max_chars=254)
                 phone = st.text_input("Phone number", max_chars=40)
                 message = st.text_area("Message (optional)", max_chars=5000)
-                consent = st.checkbox("I agree that the academy may use these details to respond to this request.")
+                consent = st.checkbox(
+                    "I agree that the academy may use these details to respond to this request."
+                )
                 submitted = st.form_submit_button("Send request", type="primary")
             if submitted:
                 if not consent:
@@ -124,4 +133,3 @@ def request_admission() -> None:
         st.error(str(error))
     except SQLAlchemyError as error:
         show_database_error(error)
-

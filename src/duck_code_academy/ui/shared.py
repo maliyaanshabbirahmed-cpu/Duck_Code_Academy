@@ -31,6 +31,8 @@ def db_session() -> Iterator[Session]:
 
 
 def show_database_error(error: SQLAlchemyError) -> None:
-    st.error("The academy database is unavailable. Check DATABASE_URL and run `alembic upgrade head`.")
+    st.error(
+        "The academy database is unavailable. Check DATABASE_URL and run `alembic upgrade head`."
+    )
     if st.session_state.get("debug_mode"):
         st.code(str(error))

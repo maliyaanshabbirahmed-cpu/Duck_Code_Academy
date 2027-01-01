@@ -22,7 +22,9 @@ from duck_code_academy.services.billing import (
 from duck_code_academy.services.registrations import submit_registration
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
-pytestmark = pytest.mark.skipif(not TEST_DATABASE_URL, reason="requires TEST_DATABASE_URL with PostgreSQL")
+pytestmark = pytest.mark.skipif(
+    not TEST_DATABASE_URL, reason="requires TEST_DATABASE_URL with PostgreSQL"
+)
 
 
 def test_postgres_schema_registration_and_manual_payment_confirmation():

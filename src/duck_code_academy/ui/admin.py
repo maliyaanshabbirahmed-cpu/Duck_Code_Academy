@@ -50,7 +50,9 @@ def render() -> None:
             admin = get_active_admin(session, st.session_state.admin_id)
             if admin is None:
                 _clear_login_state()
-                st.warning("Your administrator account is inactive. Sign in again or contact the system owner.")
+                st.warning(
+                    "Your administrator account is inactive. Sign in again or contact the system owner."
+                )
                 return
             st.caption(f"Signed in as {admin.full_name}")
             if st.button("Sign out", key="admin-sign-out"):
@@ -92,7 +94,17 @@ def _clear_login_state() -> None:
 
 
 def _dashboard(session, admin: AdminUser) -> None:
-    tabs = st.tabs(["Overview", "Courses", "Teachers", "Registrations", "Billing", "Website content", "Audit log"])
+    tabs = st.tabs(
+        [
+            "Overview",
+            "Courses",
+            "Teachers",
+            "Registrations",
+            "Billing",
+            "Website content",
+            "Audit log",
+        ]
+    )
     with tabs[0]:
         _overview(session)
     with tabs[1]:
@@ -112,7 +124,9 @@ def _dashboard(session, admin: AdminUser) -> None:
 def _overview(session) -> None:
     st.subheader("Academy overview")
     registration_count = session.scalar(select(func.count(Registration.id))) or 0
-    published_count = session.scalar(select(func.count(Course.id)).where(Course.status == "published")) or 0
+    published_count = (
+        session.scalar(select(func.count(Course.id)).where(Course.status == "published")) or 0
+    )
     due_total = sum((balance for _, balance in billing_rows(session)), Decimal("0.00"))
     collected = session.scalar(
         select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "confirmed")
@@ -134,18 +148,35 @@ def _courses(session, admin: AdminUser) -> None:
         format_func=lambda item: "New course" if item is None else f"{item.title} ({item.status})",
         key="course-selection",
     )
-    teachers = list(session.scalars(select(Teacher).where(Teacher.is_active.is_(True)).order_by(Teacher.name)))
+    teachers = list(
+        session.scalars(select(Teacher).where(Teacher.is_active.is_(True)).order_by(Teacher.name))
+    )
     current = selected
     with st.form("course-editor"):
         title = st.text_input("Title", value=current.title if current else "")
-        summary = st.text_input("Short summary", value=current.summary if current else "", max_chars=400)
+        summary = st.text_input(
+            "Short summary", value=current.summary if current else "", max_chars=400
+        )
         description = st.text_area("Description", value=current.description if current else "")
         left, right = st.columns(2)
-        duration = left.number_input("Duration (weeks)", min_value=0, value=current.duration_weeks or 0 if current else 0)
-        fee = right.number_input("Fee (PKR)", min_value=0.0, value=float(current.fee_pkr) if current else 0.0, step=500.0)
-        schedule = st.text_input("Schedule", value=current.schedule if current else "Schedule shared after inquiry")
+        duration = left.number_input(
+            "Duration (weeks)", min_value=0, value=current.duration_weeks or 0 if current else 0
+        )
+        fee = right.number_input(
+            "Fee (PKR)", min_value=0.0, value=float(current.fee_pkr) if current else 0.0, step=500.0
+        )
+        schedule = st.text_input(
+            "Schedule", value=current.schedule if current else "Schedule shared after inquiry"
+        )
         teacher_choices = [None, *teachers]
-        current_teacher = next((item for item in teacher_choices if item and current and item.id == current.teacher_id), None)
+        current_teacher = next(
+            (
+                item
+                for item in teacher_choices
+                if item and current and item.id == current.teacher_id
+            ),
+            None,
+        )
         teacher = st.selectbox(
             "Instructor",
             teacher_choices,
@@ -202,19 +233,26 @@ def _teachers(session, admin: AdminUser) -> None:
         name = st.text_input("Name", value=selected.name if selected else "")
         title = st.text_input("Title", value=selected.title if selected else "Instructor")
         bio = st.text_area("Biography", value=selected.bio if selected else "")
-        photo = st.file_uploader("Profile image (JPG, PNG, WebP; max 5 MB)", type=["jpg", "jpeg", "png", "webp"])
+        photo = st.file_uploader(
+            "Profile image (JPG, PNG, WebP; max 5 MB)", type=["jpg", "jpeg", "png", "webp"]
+        )
         save = st.form_submit_button("Save teacher", type="primary")
     if save:
         try:
             photo_path = save_teacher_image(photo) if photo else None
-            teacher = save_teacher(session, admin.id, selected.id if selected else None, name, title, bio, photo_path)
+            teacher = save_teacher(
+                session, admin.id, selected.id if selected else None, name, title, bio, photo_path
+            )
             st.success(f"Saved {teacher.name}.")
             st.rerun()
         except ValueError as error:
             st.error(str(error))
     if teachers:
         st.dataframe(
-            [{"Name": item.name, "Title": item.title, "Active": item.is_active} for item in teachers],
+            [
+                {"Name": item.name, "Title": item.title, "Active": item.is_active}
+                for item in teachers
+            ],
             use_container_width=True,
             hide_index=True,
         )
@@ -312,9 +350,16 @@ def _billing(session, admin: AdminUser) -> None:
                 billing_record, balance = st.selectbox(
                     "Bill",
                     rows,
-                    format_func=lambda row: f"#{row[0].id} · {row[0].billing_month:%Y-%m} · PKR {row[1]:,.2f} outstanding",
+                    format_func=lambda row: (
+                        f"#{row[0].id} · {row[0].billing_month:%Y-%m} · PKR {row[1]:,.2f} outstanding"
+                    ),
                 )
-                amount = st.number_input("Amount received (PKR)", min_value=0.01, value=float(balance) if balance else 0.01, step=500.0)
+                amount = st.number_input(
+                    "Amount received (PKR)",
+                    min_value=0.01,
+                    value=float(balance) if balance else 0.01,
+                    step=500.0,
+                )
                 method = st.selectbox("Method", sorted(PAYMENT_METHODS))
                 external_reference = st.text_input("Receipt or transfer reference")
                 payment_notes = st.text_input("Payment notes")
@@ -329,7 +374,9 @@ def _billing(session, admin: AdminUser) -> None:
                     external_reference=external_reference,
                     notes=payment_notes,
                 )
-                st.success("Payment recorded as pending. Confirm it after verifying receipt of funds.")
+                st.success(
+                    "Payment recorded as pending. Confirm it after verifying receipt of funds."
+                )
                 st.rerun()
     if rows:
         st.markdown("#### Outstanding balances")
@@ -347,9 +394,19 @@ def _billing(session, admin: AdminUser) -> None:
             use_container_width=True,
             hide_index=True,
         )
-        pending = list(session.scalars(select(Payment).where(Payment.status == "pending").order_by(Payment.created_at)))
+        pending = list(
+            session.scalars(
+                select(Payment).where(Payment.status == "pending").order_by(Payment.created_at)
+            )
+        )
         if pending:
-            payment = st.selectbox("Pending payment to verify", pending, format_func=lambda item: f"Payment #{item.id} · PKR {item.amount:,.2f} · {item.method}")
+            payment = st.selectbox(
+                "Pending payment to verify",
+                pending,
+                format_func=lambda item: (
+                    f"Payment #{item.id} · PKR {item.amount:,.2f} · {item.method}"
+                ),
+            )
             if st.button("Confirm receipt of this payment", type="primary"):
                 confirm_payment(session, admin.id, payment.id)
                 st.success("Payment confirmed and added to collected funds.")
@@ -361,7 +418,9 @@ def _billing(session, admin: AdminUser) -> None:
             key="receipt-bill",
         )
         registration = session.get(Registration, billing_record.registration_id)
-        receipt = _receipt_text(billing_record, registration, billing_balance(session, billing_record.id))
+        receipt = _receipt_text(
+            billing_record, registration, billing_balance(session, billing_record.id)
+        )
         st.download_button(
             "Download billing receipt",
             receipt,
@@ -372,7 +431,13 @@ def _billing(session, admin: AdminUser) -> None:
         st.markdown("#### Payment history")
         st.dataframe(
             [
-                {"Payment": item.id, "Amount (PKR)": item.amount, "Method": item.method, "Status": item.status, "Received": item.received_at}
+                {
+                    "Payment": item.id,
+                    "Amount (PKR)": item.amount,
+                    "Method": item.method,
+                    "Status": item.status,
+                    "Received": item.received_at,
+                }
                 for item in payments
             ],
             use_container_width=True,
@@ -398,7 +463,9 @@ def _content(session, admin: AdminUser) -> None:
     st.caption("The public location remains fixed at Kashmir Colony, Karachi, Pakistan.")
     values = {item.key: item.value for item in session.scalars(select(SiteContent))}
     with st.form("website-content"):
-        headline = st.text_input("Home headline", values.get("hero_headline", "Build skills for what comes next."))
+        headline = st.text_input(
+            "Home headline", values.get("hero_headline", "Build skills for what comes next.")
+        )
         subheadline = st.text_area("Home introduction", values.get("hero_subheadline", ""))
         about = st.text_area("About the academy", values.get("about_text", ""))
         save = st.form_submit_button("Save public content", type="primary")

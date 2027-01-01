@@ -24,7 +24,9 @@ def slugify(title: str) -> str:
 
 
 def public_courses(session: Session) -> list[Course]:
-    return list(session.scalars(select(Course).where(Course.status == "published").order_by(Course.title)))
+    return list(
+        session.scalars(select(Course).where(Course.status == "published").order_by(Course.title))
+    )
 
 
 def all_courses(session: Session) -> list[Course]:

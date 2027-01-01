@@ -38,7 +38,9 @@ def test_authentication_uses_individual_active_account(session):
         )
     )
     session.flush()
-    assert authenticate(session, "M.ALIYAAN.SHABBIR", "Another-long-private-password-83!") is not None
+    assert (
+        authenticate(session, "M.ALIYAAN.SHABBIR", "Another-long-private-password-83!") is not None
+    )
     assert authenticate(session, "m.aliyaan.shabbir", "wrong-password") is None
     assert authenticate(session, "unknown", "Another-long-private-password-83!") is None
 

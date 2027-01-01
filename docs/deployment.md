@@ -23,6 +23,19 @@
 
 The app container applies Alembic migrations before Streamlit starts. For a separate deployment job, run `alembic upgrade head` once against the configured production `DATABASE_URL` before starting the web service.
 
+## Streamlit Community Cloud
+
+Streamlit Cloud does not run PostgreSQL on your laptop. Provision a reachable managed PostgreSQL database first, then deploy this repository (`maliyaanshabbirahmed-cpu/Duck_Code_Academy`, branch `main`, entry point `app.py`). In the app's **Settings → Secrets**, add the database connection string and environment:
+
+```toml
+DATABASE_URL = "postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+APP_ENV = "production"
+```
+
+Replace every placeholder with the values from your database provider. Keep this URL only in Streamlit's Secrets and in a trusted local environment; never commit it or paste it into public chat. The app reads `DATABASE_URL` from either the process environment or Streamlit Secrets.
+
+Before the first visit, run `alembic upgrade head`, `python -m duck_code_academy.cli seed-courses`, and `python -m duck_code_academy.cli init-admins` from a trusted machine configured with that same database URL. The first-time administrator command prompts for both separate passwords. Streamlit Cloud's local filesystem is ephemeral, so teacher image uploads need persistent storage before relying on uploads in production.
+
 ## Initial administrator setup
 
 `python -m duck_code_academy.cli init-admins` securely prompts for two different passwords and creates both accounts in one transaction. Run it in an interactive terminal. If both accounts already exist, a repeated run leaves them unchanged. If only one exists, the command stops so the system owner can resolve the partial setup. To rotate credentials, use a separately managed operational procedure; ordinary dashboard permissions cannot change administrator credentials.
